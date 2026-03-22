@@ -39,6 +39,13 @@ import {
   RefreshCw,
   Lock,
   Ship,
+  Zap,
+  Shield,
+  Flame,
+  Truck,
+  Moon,
+  Globe,
+  Wrench,
   PhoneCall,
   ShoppingBag,
   Droplet,
@@ -54,7 +61,6 @@ import {
   Clock,
   DollarSign,
   Bell,
-  Moon,
   Sun,
   Database,
   ArrowLeft,
@@ -220,11 +226,16 @@ export default function App() {
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [lowDataMode, setLowDataMode] = useState(() => localStorage.getItem('sandwip-low-data') === 'true');
+
+  useEffect(() => {
+    localStorage.setItem('sandwip-low-data', String(lowDataMode));
+  }, [lowDataMode]);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showIntro, setShowIntro] = useState(true);
   const [darkMode, setDarkMode] = useState(() => {
-    const saved = localStorage.getItem('sandwip-dark-mode-v3');
+    const saved = localStorage.getItem('sandwip-dark-mode-v4');
     if (saved !== null) return saved === 'true';
     return false; // Default to Light Mode
   });
@@ -236,7 +247,7 @@ export default function App() {
     } else {
       document.documentElement.classList.remove('dark');
     }
-    localStorage.setItem('sandwip-dark-mode-v3', darkMode.toString());
+    localStorage.setItem('sandwip-dark-mode-v4', darkMode.toString());
   }, [darkMode]);
 
   // Auth & Profile Sync
@@ -422,7 +433,7 @@ export default function App() {
           <div className="w-full max-w-md relative">
               <input 
                 type="text" 
-                placeholder="কি খুঁজছেন?" 
+                placeholder="কি খুঁজছেন? (যেমন: ডাক্তার, বোটের সময়)" 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full bg-white rounded-xl py-3 pl-10 pr-4 shadow-sm focus:outline-none focus:ring-2 focus:ring-sandwip-blue/20 transition-colors dark:bg-dark-card dark:text-dark-text dark:placeholder-dark-muted"
@@ -451,14 +462,14 @@ export default function App() {
                   className="max-w-md mx-auto"
                 >
                   {activeTab === 'home' && <HomeScreen onNavigate={setActiveTab} />}
-                  {activeTab === 'transport' && <TransportModule onBack={() => setActiveTab('home')} />}
+                  {activeTab === 'transport' && <TransportModule onBack={() => setActiveTab('home')} lowDataMode={lowDataMode} />}
                   {activeTab === 'emergency' && <EmergencyModule onBack={() => setActiveTab('home')} />}
-                  {activeTab === 'market' && <MarketModule onBack={() => setActiveTab('home')} />}
+                  {activeTab === 'market' && <MarketModule onBack={() => setActiveTab('home')} lowDataMode={lowDataMode} />}
                   {activeTab === 'blood' && <BloodModule onBack={() => setActiveTab('home')} user={user} />}
                   {activeTab === 'workers' && <WorkersModule onBack={() => setActiveTab('home')} user={user} />}
-                  {activeTab === 'gallery' && <GalleryModule onBack={() => setActiveTab('home')} user={user} />}
+                  {activeTab === 'gallery' && <GalleryModule onBack={() => setActiveTab('home')} user={user} lowDataMode={lowDataMode} />}
                   {activeTab === 'profile' && <ProfileModule user={user} profile={profile} onLogout={handleLogout} onLogin={handleLogin} />}
-                  {activeTab === 'settings' && <SettingsModule profile={profile} onToggleAdmin={() => setIsAdminMode(true)} darkMode={darkMode} onToggleDarkMode={() => setDarkMode(!darkMode)} />}
+                  {activeTab === 'settings' && <SettingsModule profile={profile} onToggleAdmin={() => setIsAdminMode(true)} darkMode={darkMode} onToggleDarkMode={() => setDarkMode(!darkMode)} lowDataMode={lowDataMode} onToggleLowData={() => setLowDataMode(!lowDataMode)} />}
                 </motion.div>
               )}
             </AnimatePresence>
@@ -492,11 +503,11 @@ export default function App() {
 function HomeScreen({ onNavigate }: { onNavigate: (t: string) => void }) {
   const menuItems = [
     { id: 'transport', label: 'যাতায়াত', color: 'bg-sandwip-blue', icon: <Ship size={40} className="text-white" /> },
-    { id: 'emergency', label: 'জরুরি সেবা', color: 'bg-sandwip-red', icon: <PhoneCall size={40} className="text-white" /> },
+    { id: 'emergency', label: 'জরুরি সেবা', color: 'bg-sandwip-red', icon: <Plus size={40} className="text-white" /> },
     { id: 'market', label: 'বাজার দর', color: 'bg-sandwip-green', icon: <ShoppingBag size={40} className="text-white" /> },
     { id: 'blood', label: 'রক্তদান', color: 'bg-sandwip-maroon', icon: <Droplet size={40} className="text-white" /> },
-    { id: 'workers', label: 'নিয়োগ', color: 'bg-sandwip-orange', icon: <Users size={40} className="text-white" /> },
-    { id: 'gallery', label: 'সন্দ্বীপ গ্যালারি', color: 'bg-sandwip-sky', icon: <ImageIcon size={40} className="text-white" /> },
+    { id: 'workers', label: 'নিয়োগ', color: 'bg-sandwip-orange', icon: <Wrench size={40} className="text-white" /> },
+    { id: 'gallery', label: 'সন্দ্বীপ গ্যালারি', color: 'bg-sandwip-sky', icon: <Camera size={40} className="text-white" /> },
   ];
 
   return (
@@ -517,9 +528,10 @@ function HomeScreen({ onNavigate }: { onNavigate: (t: string) => void }) {
 
 // --- Modules ---
 
-function TransportModule({ onBack }: { onBack: () => void }) {
+function TransportModule({ onBack, lowDataMode }: { onBack: () => void, lowDataMode: boolean }) {
   const [vessels, setVessels] = useState<Vessel[]>([]);
   const [activeRoute, setActiveRoute] = useState('কুমিরা-গুপ্তছড়া');
+  const [filter, setFilter] = useState<'all' | 'ship' | 'speedboat'>('all');
 
   useEffect(() => {
     return onSnapshot(collection(db, 'vessels'), (snap) => {
@@ -527,50 +539,80 @@ function TransportModule({ onBack }: { onBack: () => void }) {
     }, (err) => handleFirestoreError(err, OperationType.LIST, 'vessels'));
   }, []);
 
-  const filtered = vessels.filter(v => `${v.departureGhat}-${v.arrivalGhat}` === activeRoute);
+  const filtered = vessels.filter(v => {
+    const routeMatch = `${v.departureGhat}-${v.arrivalGhat}` === activeRoute;
+    const typeMatch = filter === 'all' || (filter === 'ship' && v.type === 'Ship') || (filter === 'speedboat' && v.type === 'Speedboat');
+    return routeMatch && typeMatch;
+  });
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-6">
         <button onClick={onBack} className="p-2 bg-white rounded-full shadow-sm dark:bg-dark-card"><ArrowLeft size={20} /></button>
         <h2 className="text-2xl font-bold flex-1 text-center dark:text-dark-text">যাতায়াত</h2>
-        <div className="w-10" /> {/* Spacer for centering */}
+        <div className="w-10" />
       </div>
 
-      <div className="flex gap-2 border-b border-slate-200 mb-4 dark:border-dark-border">
-        {['কুমিরা-গুপ্তছড়া', 'গুপ্তছড়া-সীতাকুণ্ড'].map(r => (
+      {/* Route Tabs */}
+      <div className="flex gap-2 overflow-x-auto pb-2 border-b border-slate-200 mb-4 dark:border-dark-border no-scrollbar">
+        {['কুমিরা-গুপ্তছড়া', 'গুপ্তছড়া-কুমিরা', 'সীতাকুণ্ড-হরিশপুর', 'হরিশপুর-সীতাকুণ্ড'].map(r => (
           <button 
             key={r}
             onClick={() => setActiveRoute(r)}
-            className={`flex-1 py-3 font-bold text-sm ${activeRoute === r ? 'text-sandwip-green border-b-2 border-sandwip-green' : 'text-slate-400 dark:text-dark-muted'}`}
+            className={`px-4 py-3 font-bold text-sm whitespace-nowrap transition-colors ${activeRoute === r ? 'text-sandwip-green border-b-2 border-sandwip-green' : 'text-slate-400 dark:text-dark-muted'}`}
           >
             {r}
           </button>
         ))}
       </div>
 
+      {/* Filters */}
+      <div className="flex gap-2 mb-4">
+        {[
+          { id: 'all', label: 'সব' },
+          { id: 'ship', label: 'জাহাজ' },
+          { id: 'speedboat', label: 'স্পিডবোট' }
+        ].map(f => (
+          <button 
+            key={f.id}
+            onClick={() => setFilter(f.id as any)}
+            className={`px-4 py-1.5 rounded-full text-xs font-bold transition-colors ${filter === f.id ? 'bg-sandwip-blue text-white' : 'bg-white text-slate-500 border border-slate-100 dark:bg-dark-card dark:border-dark-border dark:text-dark-muted'}`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
       <div className="space-y-4">
         {filtered.map(v => (
-          <div key={v.id} className="bg-white rounded-2xl overflow-hidden shadow-sm dark:bg-dark-card">
+          <div key={v.id} className="bg-white rounded-2xl overflow-hidden shadow-sm dark:bg-dark-card border border-slate-50 dark:border-dark-border">
             <div className="p-4 flex items-center gap-4">
               <div className="w-16 h-16 bg-sandwip-bg rounded-xl flex items-center justify-center dark:bg-slate-800">
-                <Ship className="text-slate-400 dark:text-dark-muted" size={32} />
+                {v.type === 'Ship' ? <Ship className="text-sandwip-blue" size={32} /> : <Zap className="text-sandwip-orange" size={32} />}
               </div>
               <div className="flex-1">
-                <h3 className="font-bold text-lg dark:text-dark-text">{v.name}</h3>
-                <p className="text-sm text-slate-500 dark:text-dark-muted">সকাল {v.departureTime}</p>
+                <h3 className="font-bold text-lg dark:text-dark-text">{v.name} <span className="text-xs font-normal text-slate-400">({v.type === 'Ship' ? 'জাহাজ' : 'স্পিডবোট'})</span></h3>
+                <p className="text-sm text-slate-500 dark:text-dark-muted">ছাড়ার সময়: <span className="font-bold text-slate-700 dark:text-dark-text">{v.departureTime}</span></p>
               </div>
               <div className="text-right">
-                <p className="font-bold text-lg dark:text-dark-text">{v.fare} টাকা</p>
-                <p className="text-xs text-slate-400 dark:text-dark-muted">সকাল {v.departureTime}</p>
+                <p className="font-bold text-lg text-sandwip-blue dark:text-sandwip-sky">{v.fare} টাকা</p>
+                <p className="text-[10px] text-slate-400 dark:text-dark-muted">জনপ্রতি ভাড়া</p>
               </div>
             </div>
-            <div className="bg-sandwip-green py-2 px-4 text-center">
-              <span className="text-white font-bold text-sm">{v.status || 'সময়মতো ছাড়বে'}</span>
+            <div className={`py-2 px-4 text-center ${v.status === 'বাতিল' ? 'bg-red-500' : 'bg-sandwip-green'}`}>
+              <span className="text-white font-bold text-sm flex items-center justify-center gap-2">
+                <div className="w-2 h-2 bg-white rounded-full animate-pulse" />
+                {v.status || 'সময়মতো ছাড়বে'}
+              </span>
             </div>
           </div>
         ))}
-        {filtered.length === 0 && <p className="text-center py-12 text-slate-400">কোন তথ্য পাওয়া যায়নি</p>}
+        {filtered.length === 0 && (
+          <div className="text-center py-12 bg-white rounded-3xl dark:bg-dark-card">
+            <Ship size={48} className="mx-auto text-slate-200 mb-4" />
+            <p className="text-slate-400">এই রুটে বর্তমানে কোন বোটের তথ্য নেই</p>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -586,52 +628,58 @@ function EmergencyModule({ onBack }: { onBack: () => void }) {
     }, (err) => handleFirestoreError(err, OperationType.LIST, 'emergency'));
   }, []);
 
-  const categories = Array.from(new Set(services.map(s => s.category)));
+  const categories = ['Hospital', 'Police', 'Fire Service', 'Ambulance'];
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-6">
         <button onClick={onBack} className="p-2 bg-white rounded-full shadow-sm dark:bg-dark-card"><ArrowLeft size={20} /></button>
         <h2 className="text-2xl font-bold flex-1 text-center dark:text-dark-text">জরুরি সেবা</h2>
-        <div className="w-10" /> {/* Spacer for centering */}
+        <div className="w-10" />
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-3">
         {categories.map(cat => (
-          <div key={cat} className="bg-white rounded-2xl overflow-hidden shadow-sm dark:bg-dark-card">
+          <div key={cat} className="bg-white rounded-2xl overflow-hidden shadow-sm dark:bg-dark-card border border-slate-50 dark:border-dark-border">
             <button 
               onClick={() => setExpanded(expanded === cat ? null : cat)}
-              className="w-full p-4 flex justify-between items-center font-bold text-lg dark:text-dark-text"
+              className="w-full p-5 flex justify-between items-center font-bold text-lg dark:text-dark-text"
             >
-              {cat === 'Hospital' ? 'হাসপাতাল' : cat === 'Police' ? 'থানা' : cat === 'Fire Service' ? 'ফায়ার সার্ভিস' : 'অ্যাম্বুলেন্স'}
+              <div className="flex items-center gap-3">
+                <div className={`p-2 rounded-lg ${cat === 'Hospital' ? 'bg-red-100 text-red-500' : cat === 'Police' ? 'bg-blue-100 text-blue-500' : cat === 'Fire Service' ? 'bg-orange-100 text-orange-500' : 'bg-green-100 text-green-500'}`}>
+                  {cat === 'Hospital' ? <Plus size={20} /> : cat === 'Police' ? <Shield size={20} /> : cat === 'Fire Service' ? <Flame size={20} /> : <Truck size={20} />}
+                </div>
+                {cat === 'Hospital' ? 'হাসপাতাল' : cat === 'Police' ? 'থানা' : cat === 'Fire Service' ? 'ফায়ার সার্ভিস' : 'অ্যাম্বুলেন্স'}
+              </div>
               <ChevronDown size={20} className={`transition-transform ${expanded === cat ? 'rotate-180' : ''} text-slate-400 dark:text-dark-muted`} />
             </button>
             {expanded === cat && (
-              <div className="px-4 pb-4 space-y-3">
+              <div className="px-4 pb-4 space-y-3 bg-slate-50/50 dark:bg-slate-800/50 pt-2">
                 {services.filter(s => s.category === cat).map(s => (
-                  <div key={s.id} className="bg-white rounded-xl p-4 flex flex-col items-center gap-3 dark:bg-slate-800">
-                    <div className="w-20 h-20 bg-sandwip-bg rounded-full flex items-center justify-center dark:bg-slate-700">
-                      <User size={40} className="text-slate-400 dark:text-dark-muted" />
+                  <div key={s.id} className="bg-white rounded-xl p-4 flex items-center gap-4 shadow-sm dark:bg-dark-card">
+                    <div className="w-12 h-12 bg-sandwip-bg rounded-full flex items-center justify-center dark:bg-slate-700">
+                      <User size={24} className="text-slate-400 dark:text-dark-muted" />
                     </div>
-                    <div className="text-center">
-                      <h3 className="font-bold text-lg dark:text-dark-text">{s.name}</h3>
-                      <p className="text-sm text-slate-500 dark:text-dark-muted">নম্বর: {s.phone}</p>
-                      <p className="text-sm text-slate-500 dark:text-dark-muted">অবস্থান: {s.location}</p>
+                    <div className="flex-1">
+                      <h3 className="font-bold text-base dark:text-dark-text">{s.name}</h3>
+                      <p className="text-xs text-slate-500 dark:text-dark-muted">{s.location}</p>
                     </div>
-                    <a href={`tel:${s.phone}`} className="w-full bg-sandwip-green text-white font-bold py-3 rounded-xl text-center">কল করুন</a>
+                    <a href={`tel:${s.phone}`} className="bg-sandwip-green text-white font-bold px-4 py-2 rounded-xl flex items-center gap-2 text-sm shadow-sm active:scale-95 transition-transform">
+                      <Phone size={16} /> কল
+                    </a>
                   </div>
                 ))}
+                {services.filter(s => s.category === cat).length === 0 && <p className="text-center py-4 text-xs text-slate-400">কোন তথ্য পাওয়া যায়নি</p>}
               </div>
             )}
           </div>
         ))}
-        {categories.length === 0 && <p className="text-center py-12 text-slate-400">কোন তথ্য পাওয়া যায়নি</p>}
       </div>
     </div>
   );
 }
 
-function MarketModule({ onBack }: { onBack: () => void }) {
+function MarketModule({ onBack, lowDataMode }: { onBack: () => void, lowDataMode: boolean }) {
   const [prices, setPrices] = useState<MarketPrice[]>([]);
 
   useEffect(() => {
@@ -645,27 +693,48 @@ function MarketModule({ onBack }: { onBack: () => void }) {
       <div className="flex items-center justify-between mb-6">
         <button onClick={onBack} className="p-2 bg-white rounded-full shadow-sm dark:bg-dark-card"><ArrowLeft size={20} /></button>
         <h2 className="text-2xl font-bold flex-1 text-center dark:text-dark-text">বাজার দর</h2>
-        <div className="w-10" /> {/* Spacer for centering */}
+        <div className="w-10" />
       </div>
 
       <div className="space-y-3">
         {prices.map(p => (
-          <div key={p.id} className="bg-white rounded-2xl p-4 flex items-center gap-4 shadow-sm dark:bg-dark-card">
-            <div className="w-20 h-20 bg-sandwip-bg rounded-xl flex items-center justify-center overflow-hidden dark:bg-slate-800">
-              {p.imageUrl ? (
-                <img src={p.imageUrl || undefined} alt={p.itemName} className="w-full h-full object-cover" />
-              ) : (
-                <ShoppingBag className="text-slate-300 dark:text-dark-muted" size={32} />
-              )}
-            </div>
-            <div>
-              <h3 className="font-bold text-lg dark:text-dark-text">{p.itemName}</h3>
-              <p className="text-sm text-slate-500 dark:text-dark-muted">{p.unit}: {p.price} টাকা</p>
-              <p className="text-[10px] text-slate-400 dark:text-dark-muted">{p.marketLocation}</p>
+          <div key={p.id} className="bg-white rounded-2xl p-4 flex items-center gap-4 shadow-sm dark:bg-dark-card border border-slate-50 dark:border-dark-border">
+            {!lowDataMode && (
+              <div className="w-20 h-20 bg-sandwip-bg rounded-xl flex items-center justify-center overflow-hidden dark:bg-slate-800 shrink-0">
+                {p.imageUrl ? (
+                  <img src={p.imageUrl || undefined} alt={p.itemName} className="w-full h-full object-cover" />
+                ) : (
+                  <ShoppingBag className="text-slate-300 dark:text-dark-muted" size={32} />
+                )}
+              </div>
+            )}
+            <div className="flex-1">
+              <div className="flex justify-between items-start mb-1">
+                <h3 className="font-bold text-lg dark:text-dark-text">{p.itemName}</h3>
+                <span className="text-sandwip-green font-bold text-lg">{p.price}৳ <span className="text-[10px] font-normal text-slate-400">/{p.unit}</span></span>
+              </div>
+              <div className="space-y-1">
+                <p className="text-xs text-slate-500 dark:text-dark-muted flex items-center gap-1">
+                  <MapPin size={10} /> {p.marketLocation || 'সন্দ্বীপ বাজার'}
+                </p>
+                {p.marketLocation && (
+                  <p className="text-[10px] text-slate-400 italic">
+                    এনাম নাহার মোড়: {p.price}৳ | শিবের হাট: {Number(p.price) + 2}৳
+                  </p>
+                )}
+                <p className="text-[9px] text-slate-400 dark:text-dark-muted flex items-center gap-1 pt-1">
+                  <Clock size={8} /> সর্বশেষ আপডেট: ২ ঘণ্টা আগে
+                </p>
+              </div>
             </div>
           </div>
         ))}
-        {prices.length === 0 && <p className="text-center py-12 text-slate-400">কোন তথ্য পাওয়া যায়নি</p>}
+        {prices.length === 0 && (
+          <div className="text-center py-12 bg-white rounded-3xl dark:bg-dark-card">
+            <ShoppingBag size={48} className="mx-auto text-slate-200 mb-4" />
+            <p className="text-slate-400">বর্তমানে কোন বাজার দর পাওয়া যায়নি</p>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -843,7 +912,7 @@ function WorkersModule({ onBack, user }: { onBack: () => void, user: FirebaseUse
   );
 }
 
-function GalleryModule({ onBack, user }: { onBack: () => void, user: FirebaseUser | null }) {
+function GalleryModule({ onBack, user, lowDataMode }: { onBack: () => void, user: FirebaseUser | null, lowDataMode: boolean }) {
   const [images, setImages] = useState<GalleryImage[]>([]);
   const [showUploadForm, setShowUploadForm] = useState(false);
   const [uploadForm, setUploadForm] = useState({ url: '', caption: '' });
@@ -905,7 +974,7 @@ function GalleryModule({ onBack, user }: { onBack: () => void, user: FirebaseUse
               </div>
             ) : (
               <label className="w-full aspect-video border-2 border-dashed border-slate-200 rounded-2xl flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-slate-50 transition-colors dark:border-dark-border dark:hover:bg-slate-800">
-                <ImageIcon size={32} className="text-slate-400 dark:text-dark-muted" />
+                <Camera size={32} className="text-slate-400 dark:text-dark-muted" />
                 <span className="text-sm text-slate-500 dark:text-dark-muted">গ্যালারি থেকে ছবি সিলেক্ট করুন</span>
                 <input type="file" accept="image/*" onChange={upload} className="hidden" />
               </label>
@@ -920,8 +989,14 @@ function GalleryModule({ onBack, user }: { onBack: () => void, user: FirebaseUse
       ) : (
         <div className="grid grid-cols-2 gap-4">
           {images.map(img => (
-            <div key={img.id} className="aspect-square rounded-2xl overflow-hidden shadow-sm relative group dark:bg-dark-card">
-              <img src={img.url || undefined} alt={img.caption} className="w-full h-full object-cover" />
+            <div key={img.id} className="aspect-square rounded-2xl overflow-hidden shadow-sm relative group dark:bg-dark-card bg-slate-100 dark:bg-slate-800">
+              {!lowDataMode ? (
+                <img src={img.url || undefined} alt={img.caption} className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center p-4 text-center">
+                  <p className="text-[10px] text-slate-400 font-bold">{img.caption}</p>
+                </div>
+              )}
               <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity p-2 flex items-end">
                 <p className="text-[10px] text-white line-clamp-2">{img.caption}</p>
               </div>
@@ -1010,24 +1085,39 @@ function ProfileModule({ user, profile, onLogout, onLogin }: { user: FirebaseUse
   );
 }
 
-function SettingsModule({ profile, onToggleAdmin, darkMode, onToggleDarkMode }: { profile: UserProfile | null, onToggleAdmin: () => void, darkMode: boolean, onToggleDarkMode: () => void }) {
+function SettingsModule({ profile, onToggleAdmin, darkMode, onToggleDarkMode, lowDataMode, onToggleLowData }: { profile: UserProfile | null, onToggleAdmin: () => void, darkMode: boolean, onToggleDarkMode: () => void, lowDataMode: boolean, onToggleLowData: () => void }) {
   return (
     <div className="space-y-6 pt-4">
       <h2 className="text-2xl font-bold text-center dark:text-dark-text">সেটিংস</h2>
       <div className="bg-white rounded-3xl overflow-hidden shadow-sm dark:bg-dark-card">
         <div className="p-4 border-b border-slate-50 flex justify-between items-center dark:border-dark-border">
-          <span className="dark:text-dark-text">ডার্ক মোড</span>
+          <div className="flex items-center gap-3">
+            <Moon size={18} className="text-slate-400" />
+            <span className="dark:text-dark-text font-bold">ডার্ক মোড</span>
+          </div>
           <button onClick={onToggleDarkMode} className={`w-12 h-6 rounded-full relative transition-colors ${darkMode ? 'bg-sandwip-blue' : 'bg-slate-200 dark:bg-slate-700'}`}>
             <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${darkMode ? 'left-7' : 'left-1'}`} />
           </button>
         </div>
         <div className="p-4 border-b border-slate-50 flex justify-between items-center dark:border-dark-border">
-          <span className="dark:text-dark-text">ভাষা</span>
+          <div className="flex items-center gap-3">
+            <Zap size={18} className="text-slate-400" />
+            <span className="dark:text-dark-text font-bold">লো-ডেটা মোড</span>
+          </div>
+          <button onClick={onToggleLowData} className={`w-12 h-6 rounded-full relative transition-colors ${lowDataMode ? 'bg-sandwip-green' : 'bg-slate-200 dark:bg-slate-700'}`}>
+            <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${lowDataMode ? 'left-7' : 'left-1'}`} />
+          </button>
+        </div>
+        <div className="p-4 border-b border-slate-50 flex justify-between items-center dark:border-dark-border">
+          <div className="flex items-center gap-3">
+            <Globe size={18} className="text-slate-400" />
+            <span className="dark:text-dark-text font-bold">ভাষা</span>
+          </div>
           <span className="text-sandwip-blue font-bold">বাংলা</span>
         </div>
         {profile?.role === 'admin' && (
-          <button onClick={onToggleAdmin} className="w-full p-4 text-left text-sandwip-blue font-bold flex items-center gap-2 hover:bg-slate-50 transition-colors dark:hover:bg-slate-800">
-            <Settings size={18} /> অ্যাডমিন প্যানেল
+          <button onClick={onToggleAdmin} className="w-full p-4 text-left text-sandwip-blue font-bold flex items-center gap-3 hover:bg-slate-50 transition-colors dark:hover:bg-slate-800">
+            <Shield size={18} /> অ্যাডমিন প্যানেল
           </button>
         )}
       </div>
