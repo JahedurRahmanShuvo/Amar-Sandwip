@@ -1,0 +1,97 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Core user information and role management",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "user"] },
+        "blocked": { "type": "boolean" },
+        "isOnline": { "type": "boolean" },
+        "lastActive": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "PublicProfile": {
+      "title": "Public Profile",
+      "description": "Professional or Donor profiles requiring admin approval",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "type": { "type": "string", "enum": ["professional", "donor"] },
+        "phone": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved"] },
+        "bloodGroup": { "type": "string" },
+        "location": { "type": "string" }
+      },
+      "required": ["uid", "name", "type", "status"]
+    },
+    "GalleryImage": {
+      "title": "Gallery Image",
+      "description": "Tourist spot photos submitted by users or admin",
+      "type": "object",
+      "properties": {
+        "url": { "type": "string" },
+        "caption": { "type": "string" },
+        "uploadedBy": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved"] },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["url", "uploadedBy", "status"]
+    },
+    "MarketPrice": {
+      "title": "Market Price",
+      "description": "Current market prices for items",
+      "type": "object",
+      "properties": {
+        "itemName": { "type": "string" },
+        "price": { "type": "string" },
+        "unit": { "type": "string" },
+        "marketLocation": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      },
+      "required": ["itemName", "price"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Global announcements from admin",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message"]
+    }
+  },
+  "firestore": {
+    "users/{uid}": {
+      "schema": "UserProfile",
+      "description": "Private user data"
+    },
+    "public_profiles/{profileId}": {
+      "schema": "PublicProfile",
+      "description": "Approved professional and donor profiles"
+    },
+    "gallery/{imageId}": {
+      "schema": "GalleryImage",
+      "description": "Sandwip tourist gallery"
+    },
+    "market/{priceId}": {
+      "schema": "MarketPrice",
+      "description": "Real-time market prices"
+    },
+    "notifications/{notifId}": {
+      "schema": "Notification",
+      "description": "Global announcements"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  
+  --color-sandwip-bg: #e0f7fa;
+  --color-sandwip-blue: #3b82f6;
+  --color-sandwip-red: #ef4444;
+  --color-sandwip-green: #22c55e;
+  --color-sandwip-maroon: #991b1b;
+  --color-sandwip-orange: #f97316;
+  --color-sandwip-sky: #06b6d4;
+  --color-sandwip-nav: #ffffff;
+
+  /* Dark Mode Colors */
+  --color-dark-bg: #121212;
+  --color-dark-card: #1e1e1e;
+  --color-dark-text: #e0e0e0;
+  --color-dark-muted: #a0a0a0;
+  --color-dark-border: #333333;
+}
+
+@layer base {
+  body {
+    @apply font-sans bg-sandwip-bg text-slate-800 transition-colors duration-300;
+  }
+  .dark body {
+    @apply bg-dark-bg text-dark-text;
+  }
+}
