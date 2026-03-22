@@ -224,7 +224,7 @@ export default function App() {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showIntro, setShowIntro] = useState(true);
   const [darkMode, setDarkMode] = useState(() => {
-    const saved = localStorage.getItem('sandwip-dark-mode-v2');
+    const saved = localStorage.getItem('sandwip-dark-mode-v3');
     if (saved !== null) return saved === 'true';
     return false; // Default to Light Mode
   });
@@ -236,7 +236,7 @@ export default function App() {
     } else {
       document.documentElement.classList.remove('dark');
     }
-    localStorage.setItem('sandwip-dark-mode-v2', darkMode.toString());
+    localStorage.setItem('sandwip-dark-mode-v3', darkMode.toString());
   }, [darkMode]);
 
   // Auth & Profile Sync
@@ -362,17 +362,21 @@ export default function App() {
             <div className="flex items-center justify-between w-full max-w-md">
               <div className="flex items-center gap-2">
                 <div className="w-10 h-10 flex items-center justify-center">
-                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M12 2L10 4H14L12 2Z" fill="#3b82f6"/>
-                    <path d="M10 4L9 6H15L14 4H10Z" fill="#3b82f6"/>
-                    <path d="M9 6L8 20H16L15 6H9Z" fill="#3b82f6" fillOpacity="0.2"/>
-                    <path d="M9 6L8 20" stroke="#3b82f6" strokeWidth="2" strokeLinecap="round"/>
-                    <path d="M15 6L16 20" stroke="#3b82f6" strokeWidth="2" strokeLinecap="round"/>
-                    <path d="M8 20H16" stroke="#3b82f6" strokeWidth="2" strokeLinecap="round"/>
-                    <path d="M9 10H15" stroke="#3b82f6" strokeWidth="2" strokeLinecap="round"/>
-                    <path d="M8.5 15H15.5" stroke="#3b82f6" strokeWidth="2" strokeLinecap="round"/>
-                    <circle cx="12" cy="8" r="1" fill="#3b82f6"/>
-                    <path d="M4 8H7M17 8H20" stroke="#3b82f6" strokeWidth="1" strokeLinecap="round"/>
+                  <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    {/* Lighthouse Base */}
+                    <path d="M10 34H30L28 30H12L10 34Z" fill="#3b82f6"/>
+                    {/* Lighthouse Body */}
+                    <path d="M14 30L17 12H23L26 30H14Z" fill="white"/>
+                    <path d="M15.5 21H24.5" stroke="#3b82f6" strokeWidth="2"/>
+                    <path d="M16.5 15H23.5" stroke="#3b82f6" strokeWidth="2"/>
+                    <path d="M14.5 27H25.5" stroke="#3b82f6" strokeWidth="2"/>
+                    {/* Lighthouse Top */}
+                    <path d="M16 12H24V10H16V12Z" fill="#3b82f6"/>
+                    <path d="M17 10L18 6H22L23 10H17Z" fill="#3b82f6"/>
+                    <circle cx="20" cy="8" r="1.5" fill="#fbbf24"/>
+                    {/* Light Beam */}
+                    <path d="M20 8L35 4M20 8L35 12" stroke="#fbbf24" strokeWidth="1" strokeOpacity="0.4" strokeLinecap="round"/>
+                    <path d="M20 8L5 4M20 8L5 12" stroke="#fbbf24" strokeWidth="1" strokeOpacity="0.4" strokeLinecap="round"/>
                   </svg>
                 </div>
                 <h1 className="text-2xl font-bold text-slate-800 dark:text-dark-text">আমার সন্দ্বীপ</h1>
@@ -527,9 +531,10 @@ function TransportModule({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-4 mb-6">
-        <button onClick={onBack}><ArrowLeft size={24} /></button>
-        <h2 className="text-2xl font-bold">যাতায়াত</h2>
+      <div className="flex items-center justify-between mb-6">
+        <button onClick={onBack} className="p-2 bg-white rounded-full shadow-sm dark:bg-dark-card"><ArrowLeft size={20} /></button>
+        <h2 className="text-2xl font-bold flex-1 text-center dark:text-dark-text">যাতায়াত</h2>
+        <div className="w-10" /> {/* Spacer for centering */}
       </div>
 
       <div className="flex gap-2 border-b border-slate-200 mb-4 dark:border-dark-border">
@@ -537,7 +542,7 @@ function TransportModule({ onBack }: { onBack: () => void }) {
           <button 
             key={r}
             onClick={() => setActiveRoute(r)}
-            className={`flex-1 py-3 font-bold text-sm ${activeRoute === r ? 'text-sandwip-blue border-b-2 border-sandwip-blue' : 'text-slate-400 dark:text-dark-muted'}`}
+            className={`flex-1 py-3 font-bold text-sm ${activeRoute === r ? 'text-sandwip-green border-b-2 border-sandwip-green' : 'text-slate-400 dark:text-dark-muted'}`}
           >
             {r}
           </button>
@@ -548,7 +553,7 @@ function TransportModule({ onBack }: { onBack: () => void }) {
         {filtered.map(v => (
           <div key={v.id} className="bg-white rounded-2xl overflow-hidden shadow-sm dark:bg-dark-card">
             <div className="p-4 flex items-center gap-4">
-              <div className="w-16 h-16 bg-slate-100 rounded-xl flex items-center justify-center dark:bg-slate-800">
+              <div className="w-16 h-16 bg-sandwip-bg rounded-xl flex items-center justify-center dark:bg-slate-800">
                 <Ship className="text-slate-400 dark:text-dark-muted" size={32} />
               </div>
               <div className="flex-1">
@@ -585,9 +590,10 @@ function EmergencyModule({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-4 mb-6">
-        <button onClick={onBack}><ArrowLeft size={24} /></button>
-        <h2 className="text-2xl font-bold">জরুরি সেবা</h2>
+      <div className="flex items-center justify-between mb-6">
+        <button onClick={onBack} className="p-2 bg-white rounded-full shadow-sm dark:bg-dark-card"><ArrowLeft size={20} /></button>
+        <h2 className="text-2xl font-bold flex-1 text-center dark:text-dark-text">জরুরি সেবা</h2>
+        <div className="w-10" /> {/* Spacer for centering */}
       </div>
 
       <div className="space-y-2">
@@ -603,8 +609,8 @@ function EmergencyModule({ onBack }: { onBack: () => void }) {
             {expanded === cat && (
               <div className="px-4 pb-4 space-y-3">
                 {services.filter(s => s.category === cat).map(s => (
-                  <div key={s.id} className="bg-slate-50 rounded-xl p-4 flex flex-col items-center gap-3 dark:bg-slate-800">
-                    <div className="w-20 h-20 bg-slate-200 rounded-full flex items-center justify-center dark:bg-slate-700">
+                  <div key={s.id} className="bg-white rounded-xl p-4 flex flex-col items-center gap-3 dark:bg-slate-800">
+                    <div className="w-20 h-20 bg-sandwip-bg rounded-full flex items-center justify-center dark:bg-slate-700">
                       <User size={40} className="text-slate-400 dark:text-dark-muted" />
                     </div>
                     <div className="text-center">
@@ -636,15 +642,16 @@ function MarketModule({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-4 mb-6">
-        <button onClick={onBack}><ArrowLeft size={24} /></button>
-        <h2 className="text-2xl font-bold">বাজার দর</h2>
+      <div className="flex items-center justify-between mb-6">
+        <button onClick={onBack} className="p-2 bg-white rounded-full shadow-sm dark:bg-dark-card"><ArrowLeft size={20} /></button>
+        <h2 className="text-2xl font-bold flex-1 text-center dark:text-dark-text">বাজার দর</h2>
+        <div className="w-10" /> {/* Spacer for centering */}
       </div>
 
       <div className="space-y-3">
         {prices.map(p => (
           <div key={p.id} className="bg-white rounded-2xl p-4 flex items-center gap-4 shadow-sm dark:bg-dark-card">
-            <div className="w-20 h-20 bg-slate-100 rounded-xl flex items-center justify-center overflow-hidden dark:bg-slate-800">
+            <div className="w-20 h-20 bg-sandwip-bg rounded-xl flex items-center justify-center overflow-hidden dark:bg-slate-800">
               {p.imageUrl ? (
                 <img src={p.imageUrl || undefined} alt={p.itemName} className="w-full h-full object-cover" />
               ) : (
@@ -705,30 +712,28 @@ function BloodModule({ onBack, user }: { onBack: () => void, user: FirebaseUser 
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-between items-center mb-6">
-        <div className="flex items-center gap-4">
-          <button onClick={onBack}><ArrowLeft size={24} /></button>
-          <h2 className="text-2xl font-bold">রক্তদান</h2>
-        </div>
-        {!isDonor && user && !showRegForm && (
+      <div className="flex items-center justify-between mb-6">
+        <button onClick={onBack} className="p-2 bg-white rounded-full shadow-sm dark:bg-dark-card"><ArrowLeft size={20} /></button>
+        <h2 className="text-2xl font-bold flex-1 text-center dark:text-dark-text">রক্তদান</h2>
+        {!isDonor && user && !showRegForm ? (
           <button onClick={() => setShowRegForm(true)} className="bg-sandwip-maroon text-white p-2 rounded-full shadow-lg">
             <Plus size={20} />
           </button>
-        )}
+        ) : <div className="w-10" />}
       </div>
 
       {showRegForm ? (
         <div className="bg-white p-6 rounded-3xl space-y-4 border border-slate-100 dark:bg-dark-card dark:border-dark-border">
           <h3 className="font-bold text-center dark:text-dark-text">রক্তদাতা হিসেবে যোগ দিন</h3>
-          <input placeholder="আপনার নাম" value={regForm.name} onChange={e => setRegForm({...regForm, name: e.target.value})} className="w-full bg-slate-50 p-4 rounded-2xl dark:bg-slate-800 dark:text-dark-text" />
-          <select value={regForm.group} onChange={e => setRegForm({...regForm, group: e.target.value})} className="w-full bg-slate-50 p-4 rounded-2xl dark:bg-slate-800 dark:text-dark-text">
+          <input placeholder="আপনার নাম" value={regForm.name} onChange={e => setRegForm({...regForm, name: e.target.value})} className="w-full bg-white p-4 rounded-2xl border border-slate-100 dark:bg-slate-800 dark:text-dark-text dark:border-dark-border" />
+          <select value={regForm.group} onChange={e => setRegForm({...regForm, group: e.target.value})} className="w-full bg-white p-4 rounded-2xl border border-slate-100 dark:bg-slate-800 dark:text-dark-text dark:border-dark-border">
             {BLOOD_GROUPS.map(g => <option key={g}>{g}</option>)}
           </select>
-          <input placeholder="ফোন নম্বর" value={regForm.phone} onChange={e => setRegForm({...regForm, phone: e.target.value})} className="w-full bg-slate-50 p-4 rounded-2xl dark:bg-slate-800 dark:text-dark-text" />
-          <input placeholder="লোকেশন" value={regForm.location} onChange={e => setRegForm({...regForm, location: e.target.value})} className="w-full bg-slate-50 p-4 rounded-2xl dark:bg-slate-800 dark:text-dark-text" />
+          <input placeholder="ফোন নম্বর" value={regForm.phone} onChange={e => setRegForm({...regForm, phone: e.target.value})} className="w-full bg-white p-4 rounded-2xl border border-slate-100 dark:bg-slate-800 dark:text-dark-text dark:border-dark-border" />
+          <input placeholder="লোকেশন" value={regForm.location} onChange={e => setRegForm({...regForm, location: e.target.value})} className="w-full bg-white p-4 rounded-2xl border border-slate-100 dark:bg-slate-800 dark:text-dark-text dark:border-dark-border" />
           <div className="flex gap-2">
             <button onClick={register} className="flex-1 bg-sandwip-maroon text-white py-3 rounded-2xl font-bold">নিবন্ধন করুন</button>
-            <button onClick={() => setShowRegForm(false)} className="flex-1 bg-slate-100 text-slate-500 py-3 rounded-2xl font-bold dark:bg-slate-800 dark:text-dark-muted">বাতিল</button>
+            <button onClick={() => setShowRegForm(false)} className="flex-1 bg-white text-slate-500 border border-slate-100 py-3 rounded-2xl font-bold dark:bg-slate-800 dark:text-dark-muted dark:border-dark-border">বাতিল</button>
           </div>
         </div>
       ) : (
@@ -795,30 +800,28 @@ function WorkersModule({ onBack, user }: { onBack: () => void, user: FirebaseUse
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-between items-center mb-6">
-        <div className="flex items-center gap-4">
-          <button onClick={onBack}><ArrowLeft size={24} /></button>
-          <h2 className="text-2xl font-bold">নিয়োগ</h2>
-        </div>
-        {!isRegistered && user && !showRegForm && (
+      <div className="flex items-center justify-between mb-6">
+        <button onClick={onBack} className="p-2 bg-white rounded-full shadow-sm dark:bg-dark-card"><ArrowLeft size={20} /></button>
+        <h2 className="text-2xl font-bold flex-1 text-center dark:text-dark-text">নিয়োগ</h2>
+        {!isRegistered && user && !showRegForm ? (
           <button onClick={() => setShowRegForm(true)} className="bg-sandwip-orange text-white p-2 rounded-full shadow-lg">
             <Plus size={20} />
           </button>
-        )}
+        ) : <div className="w-10" />}
       </div>
 
       {showRegForm ? (
         <div className="bg-white p-6 rounded-3xl space-y-4 border border-slate-100 dark:bg-dark-card dark:border-dark-border">
           <h3 className="font-bold text-center dark:text-dark-text">পেশাজীবী হিসেবে যোগ দিন</h3>
-          <input placeholder="আপনার নাম" value={regForm.name} onChange={e => setRegForm({...regForm, name: e.target.value})} className="w-full bg-slate-50 p-4 rounded-2xl dark:bg-slate-800 dark:text-dark-text" />
-          <select value={regForm.category} onChange={e => setRegForm({...regForm, category: e.target.value})} className="w-full bg-slate-50 p-4 rounded-2xl dark:bg-slate-800 dark:text-dark-text">
+          <input placeholder="আপনার নাম" value={regForm.name} onChange={e => setRegForm({...regForm, name: e.target.value})} className="w-full bg-white p-4 rounded-2xl border border-slate-100 dark:bg-slate-800 dark:text-dark-text dark:border-dark-border" />
+          <select value={regForm.category} onChange={e => setRegForm({...regForm, category: e.target.value})} className="w-full bg-white p-4 rounded-2xl border border-slate-100 dark:bg-slate-800 dark:text-dark-text dark:border-dark-border">
             {PROFESSIONS.map(p => <option key={p}>{p}</option>)}
           </select>
-          <input placeholder="ফোন নম্বর" value={regForm.phone} onChange={e => setRegForm({...regForm, phone: e.target.value})} className="w-full bg-slate-50 p-4 rounded-2xl dark:bg-slate-800 dark:text-dark-text" />
-          <textarea placeholder="আপনার সম্পর্কে কিছু লিখুন" value={regForm.description} onChange={e => setRegForm({...regForm, description: e.target.value})} className="w-full bg-slate-50 p-4 rounded-2xl h-24 dark:bg-slate-800 dark:text-dark-text" />
+          <input placeholder="ফোন নম্বর" value={regForm.phone} onChange={e => setRegForm({...regForm, phone: e.target.value})} className="w-full bg-white p-4 rounded-2xl border border-slate-100 dark:bg-slate-800 dark:text-dark-text dark:border-dark-border" />
+          <textarea placeholder="আপনার সম্পর্কে কিছু লিখুন" value={regForm.description} onChange={e => setRegForm({...regForm, description: e.target.value})} className="w-full bg-white p-4 rounded-2xl h-24 border border-slate-100 dark:bg-slate-800 dark:text-dark-text dark:border-dark-border" />
           <div className="flex gap-2">
             <button onClick={register} className="flex-1 bg-sandwip-orange text-white py-3 rounded-2xl font-bold">নিবন্ধন করুন</button>
-            <button onClick={() => setShowRegForm(false)} className="flex-1 bg-slate-100 text-slate-500 py-3 rounded-2xl font-bold dark:bg-slate-800 dark:text-dark-muted">বাতিল</button>
+            <button onClick={() => setShowRegForm(false)} className="flex-1 bg-white text-slate-500 border border-slate-100 py-3 rounded-2xl font-bold dark:bg-slate-800 dark:text-dark-muted dark:border-dark-border">বাতিল</button>
           </div>
         </div>
       ) : (
@@ -881,16 +884,14 @@ function GalleryModule({ onBack, user }: { onBack: () => void, user: FirebaseUse
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-between items-center mb-6">
-        <div className="flex items-center gap-4">
-          <button onClick={onBack}><ArrowLeft size={24} /></button>
-          <h2 className="text-2xl font-bold">সন্দীপ গ্যালারি</h2>
-        </div>
-        {user && !showUploadForm && (
+      <div className="flex items-center justify-between mb-6">
+        <button onClick={onBack} className="p-2 bg-white rounded-full shadow-sm dark:bg-dark-card"><ArrowLeft size={20} /></button>
+        <h2 className="text-2xl font-bold flex-1 text-center dark:text-dark-text">সন্দীপ গ্যালারি</h2>
+        {user && !showUploadForm ? (
           <button onClick={() => setShowUploadForm(true)} className="bg-sandwip-sky text-white p-2 rounded-full shadow-lg">
             <Plus size={20} />
           </button>
-        )}
+        ) : <div className="w-10" />}
       </div>
 
       {showUploadForm ? (
@@ -910,10 +911,10 @@ function GalleryModule({ onBack, user }: { onBack: () => void, user: FirebaseUse
               </label>
             )}
           </div>
-          <input placeholder="ক্যাপশন" value={uploadForm.caption} onChange={e => setUploadForm({...uploadForm, caption: e.target.value})} className="w-full bg-slate-50 p-4 rounded-2xl dark:bg-slate-800 dark:text-dark-text" />
+          <input placeholder="ক্যাপশন" value={uploadForm.caption} onChange={e => setUploadForm({...uploadForm, caption: e.target.value})} className="w-full bg-white p-4 rounded-2xl border border-slate-100 dark:bg-slate-800 dark:text-dark-text dark:border-dark-border" />
           <div className="flex gap-2">
             <button onClick={handleUploadSubmit} disabled={!uploadForm.url} className={`flex-1 ${uploadForm.url ? 'bg-sandwip-sky' : 'bg-slate-300'} text-white py-3 rounded-2xl font-bold`}>আপলোড করুন</button>
-            <button onClick={() => setShowUploadForm(false)} className="flex-1 bg-slate-100 text-slate-500 py-3 rounded-2xl font-bold dark:bg-slate-800 dark:text-dark-muted">বাতিল</button>
+            <button onClick={() => setShowUploadForm(false)} className="flex-1 bg-white text-slate-500 border border-slate-100 py-3 rounded-2xl font-bold dark:bg-slate-800 dark:text-dark-muted dark:border-dark-border">বাতিল</button>
           </div>
         </div>
       ) : (
@@ -970,7 +971,7 @@ function ProfileModule({ user, profile, onLogout, onLogin }: { user: FirebaseUse
 
   return (
     <div className="space-y-6 pt-4">
-      <h2 className="text-2xl font-bold text-center">প্রোফাইল</h2>
+      <h2 className="text-2xl font-bold text-center dark:text-dark-text">প্রোফাইল</h2>
       {user ? (
         <div className="bg-white rounded-3xl p-8 flex flex-col items-center gap-4 shadow-sm dark:bg-dark-card">
           <div className="relative">
@@ -984,10 +985,10 @@ function ProfileModule({ user, profile, onLogout, onLogin }: { user: FirebaseUse
           </div>
           {editing ? (
             <div className="w-full space-y-4">
-              <input value={name} onChange={e => setName(e.target.value)} className="w-full bg-slate-50 p-3 rounded-xl text-center font-bold dark:bg-slate-800 dark:text-dark-text" placeholder="আপনার নাম" />
+              <input value={name} onChange={e => setName(e.target.value)} className="w-full bg-white border border-slate-100 p-3 rounded-xl text-center font-bold dark:bg-slate-800 dark:text-dark-text dark:border-dark-border" placeholder="আপনার নাম" />
               <div className="flex gap-2">
                 <button onClick={save} className="flex-1 bg-sandwip-green text-white py-2 rounded-xl font-bold">সেভ</button>
-                <button onClick={() => setEditing(false)} className="flex-1 bg-slate-100 text-slate-500 py-2 rounded-xl font-bold dark:bg-slate-800 dark:text-dark-muted">বাতিল</button>
+                <button onClick={() => setEditing(false)} className="flex-1 bg-white text-slate-500 border border-slate-100 py-2 rounded-xl font-bold dark:bg-slate-800 dark:text-dark-muted dark:border-dark-border">বাতিল</button>
               </div>
             </div>
           ) : (
@@ -997,7 +998,7 @@ function ProfileModule({ user, profile, onLogout, onLogin }: { user: FirebaseUse
               <button onClick={() => setEditing(true)} className="mt-4 text-sandwip-blue font-bold text-sm">প্রোফাইল এডিট করুন</button>
             </div>
           )}
-          <button onClick={onLogout} className="mt-4 w-full bg-slate-100 text-red-500 font-bold py-3 rounded-2xl dark:bg-slate-800">লগআউট</button>
+          <button onClick={onLogout} className="mt-4 w-full bg-white text-red-500 border border-slate-100 font-bold py-3 rounded-2xl dark:bg-slate-800 dark:border-dark-border">লগআউট</button>
         </div>
       ) : (
         <div className="bg-white rounded-3xl p-8 text-center shadow-sm dark:bg-dark-card">
@@ -1042,14 +1043,14 @@ function AdminPanel({ config, isAuthenticated, onAuthenticate, onClose }: { conf
 
   if (!isAuthenticated) {
     return (
-      <div className="h-full flex items-center justify-center p-4 dark:bg-dark-bg">
+      <div className="h-full flex items-center justify-center p-4 bg-sandwip-bg dark:bg-dark-bg">
         <div className="w-full max-w-sm bg-white rounded-3xl p-8 text-center shadow-xl dark:bg-dark-card">
           <Lock size={48} className="text-sandwip-blue mx-auto mb-6" />
           <h2 className="text-xl font-bold mb-6 dark:text-dark-text">অ্যাডমিন ভেরিফিকেশন</h2>
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="পাসওয়ার্ড দিন" className="w-full bg-slate-50 border border-slate-100 rounded-2xl py-3 px-4 mb-4 dark:bg-slate-800 dark:border-dark-border dark:text-dark-text" />
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="পাসওয়ার্ড দিন" className="w-full bg-white border border-slate-100 rounded-2xl py-3 px-4 mb-4 dark:bg-slate-800 dark:border-dark-border dark:text-dark-text" />
           <div className="flex gap-2">
             <button onClick={() => onAuthenticate(password)} className="flex-1 bg-sandwip-blue text-white font-bold py-3 rounded-2xl">আনলক</button>
-            <button onClick={onClose} className="flex-1 bg-slate-100 text-slate-500 font-bold py-3 rounded-2xl dark:bg-slate-800 dark:text-dark-muted">বন্ধ করুন</button>
+            <button onClick={onClose} className="flex-1 bg-white text-slate-500 border border-slate-100 font-bold py-3 rounded-2xl dark:bg-slate-800 dark:text-dark-muted dark:border-dark-border">বন্ধ করুন</button>
           </div>
         </div>
       </div>
@@ -1057,7 +1058,7 @@ function AdminPanel({ config, isAuthenticated, onAuthenticate, onClose }: { conf
   }
 
   return (
-    <div className="h-full flex flex-col bg-slate-50 dark:bg-dark-bg">
+    <div className="h-full flex flex-col bg-sandwip-bg dark:bg-dark-bg">
       <div className="flex border-b border-slate-100 overflow-x-auto bg-white dark:bg-dark-card dark:border-dark-border">
         {[
           { id: 'tracking', label: 'ইউজার ট্র্যাকিং' },
